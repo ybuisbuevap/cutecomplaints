@@ -1,0 +1,12 @@
+Copy auth.js into your existing project on fix/privacy-and-reliability.
+Do not replace the other UI files. Do not deploy until Firebase is configured.
+
+1. Back up existing Realtime Database data using the Firebase console's export JSON option. Keep the export private.
+2. Enable Email/Password in Authentication if not already enabled. Keep your existing receiver account.
+3. In Authentication > Users, Add user with email sender@cutecomplaints.example and a NEW strong passphrase (at least 12 characters recommended). This email is only an internal identifier, not a real mailbox. Share the passphrase privately. Do not commit it or send it to ChatGPT.
+4. In Realtime Database > Data, add a top-level roles object. Add two children whose keys are the actual Firebase Authentication UIDs: sender account UID with string value sender, existing receiver UID with string value receiver. Do not replace the database root or messages node.
+5. Publish the firebase-rules.json from the security branch in the Rules tab. Do not paste a password into the rules. Old clients will lose access until updated; coordinate publishing and deploying. Existing messages will not be deleted.
+6. Test on localhost: sender passphrase, text/photo/audio, receiver login, read/delete, last seen, logout and reload. Confirm an unassigned account cannot access either role's data. Test with separate browser profiles, since Firebase sessions are shared between pages on the same origin.
+7. Once working, commit/push yourself and deploy the updated files. The old hash remains in Git history and must not be accepted by live rules. Do not reuse the old passphrase.
+
+This update requires the existing security branch's submit.js, read.js and firebase-rules.json. No UI or database migration is required. The passphrase dialog is masked. Firebase Authentication persists sessions by default. No new rate limiter or end-to-end encryption is included.

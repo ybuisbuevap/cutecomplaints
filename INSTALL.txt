@@ -1,0 +1,7 @@
+Cute Complaints — approved responsive UI
+
+Use on branch fix/privacy-and-reliability only.
+Copy index.html, view.html, style.css, wallpaper.js and the wallpapers folder into your existing project root, replacing matching files. Keep auth.js, submit.js, read.js, firebase-config.js, firebase-rules.json, logo.jpg and SETUP.md.
+Use VS Code Live Server or python -m http.server 5500. Open http://localhost:5500/ and /view.html. The UI has no preview controls.
+Firebase accounts, role assignments and published rules from SETUP.md are still required before real sending/reading. Testing against the configured Firebase database may create real messages.
+The receiver uses native browser audio controls and actual message timestamps; no example messages are included. Wallpapers rotate on page load (and restored back/forward visits), per page/browser, not while typing. If localStorage is disabled, no-repeat across visits cannot be guaranteed.

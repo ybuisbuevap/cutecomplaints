@@ -1,62 +1,185 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="./logo.jpg">
-  <title>Cute Website</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
-  <div class="container">
-    <h1>What's on your Heart, My Love?💖</h1>
-
-    <div id="lastSeen" class="last-seen">Checking when he last saw your messages...</div>
-
-    <form id="messageForm">
-      <textarea id="message" placeholder="Type your message... (optional if you record audio)"></textarea>
-
-      <div class="audio-controls">
-        <button type="button" id="recordBtn">🎙️ Record</button>
-        <button type="button" id="stopBtn" disabled>⏹️ Stop</button>
-        <button type="button" id="discardBtn" style="display: none;">🗑️ Discard</button>
-        <span id="recordingStatus"></span>
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <link href="logo.jpg" rel="icon"/>
+  <link href="style.css" rel="stylesheet"/>
+  <link href="theme.css" rel="stylesheet"/>
+  <script src="theme.js">
+  </script>
+  <title>
+   Cute Complaints
+  </title>
+  <script defer="" src="wallpaper.js">
+  </script>
+ </head>
+ <body>
+  <main class="screen sender">
+   <div aria-hidden="true" class="wall">
+    <div class="extension">
+    </div>
+    <img alt="" class="portrait"/>
+   </div>
+   <div class="nav">
+    <span>
+     <svg aria-hidden="true" viewbox="0 0 24 24">
+      <path d="M20.8 8.6c0 4.2-8.8 10-8.8 10s-8.8-5.8-8.8-10a4.6 4.6 0 0 1 8.8-2 4.6 4.6 0 0 1 8.8 2Z">
+      </path>
+     </svg>
+     cute complaints.
+    </span>
+    <div class="nav-actions">
+     <button aria-label="Switch to Classic theme" class="theme-toggle" id="themeToggle" title="Switch to Classic theme" type="button">
+      <svg aria-hidden="true" viewbox="0 0 24 24">
+       <path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.4-3.4 1.4 1.4 0 0 1 1-2.4H18A3 3 0 0 0 21 12a9 9 0 0 0-9-9Z">
+       </path>
+       <circle cx="7.5" cy="10" r=".7">
+       </circle>
+       <circle cx="10.5" cy="6.8" r=".7">
+       </circle>
+       <circle cx="15" cy="7.4" r=".7">
+       </circle>
+      </svg>
+      <span class="theme-name">
+       Classic
+      </span>
+     </button>
+     <button aria-label="Log out" hidden="" id="senderLogout" title="Log out" type="button">
+      <svg aria-hidden="true" viewbox="0 0 24 24">
+       <path d="M10 4H5v16h5m4-12 4 4-4 4m-5-4h12">
+       </path>
+      </svg>
+     </button>
+    </div>
+   </div>
+   <div class="content">
+    <div class="hero">
+     <div class="heart">
+      <svg aria-hidden="true" viewbox="0 0 24 24">
+       <path d="M20.8 8.6c0 4.2-8.8 10-8.8 10s-8.8-5.8-8.8-10a4.6 4.6 0 0 1 8.8-2 4.6 4.6 0 0 1 8.8 2Z">
+       </path>
+      </svg>
+     </div>
+     <div class="modern-title">
+      <h1>
+       What's on your
+       <br/>
+       <em>
+        heart, my love?
+       </em>
+      </h1>
+     </div>
+     <h1 class="classic-only">
+      What's on your Heart, My Love?💖
+     </h1>
+     <p>
+      Whatever it is, I'm here to listen.
+     </p>
+    </div>
+    <form class="glass composer" id="messageForm">
+     <div class="label">
+      Dear Tanu,
+     </div>
+     <textarea aria-label="Message" id="message" maxlength="4999" placeholder="Tell me everything..."></textarea>
+     <div aria-live="polite" id="recordingStatus">
+     </div>
+     <audio controls="" id="audioPreview" style="display:none">
+     </audio>
+     <button class="aux" id="discardBtn" style="display:none" type="button">
+      Discard recording
+     </button>
+     <img alt="Selected photo" id="photoPreview" style="display:none"/>
+     <button class="aux" id="removePhotoBtn" style="display:none" type="button">
+      Remove photo
+     </button>
+     <div class="toolbar">
+      <div class="tools">
+       <button aria-label="Voice note" id="recordBtn" title="Voice note" type="button">
+        <svg aria-hidden="true" viewbox="0 0 24 24">
+         <rect height="13" rx="3" width="6" x="9" y="2">
+         </rect>
+         <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8">
+         </path>
+        </svg>
+        <span class="classic-only">
+         🎙️ Record
+        </span>
+       </button>
+       <button aria-label="Stop recording" disabled="" id="stopBtn" title="Stop recording" type="button">
+        <svg viewbox="0 0 24 24">
+         <rect height="12" rx="2" width="12" x="6" y="6">
+         </rect>
+        </svg>
+        <span class="classic-only">
+         ⏹️ Stop
+        </span>
+       </button>
+       <label aria-label="Gallery" for="photoInput" tabindex="0" title="Gallery">
+        <svg aria-hidden="true" viewbox="0 0 24 24">
+         <rect height="18" rx="3" width="18" x="3" y="3">
+         </rect>
+         <circle cx="8" cy="8" r="1.5">
+         </circle>
+         <path d="m3 17 5-5 4 4 4-5 5 6">
+         </path>
+        </svg>
+        <span class="classic-only">
+         🖼️ Gallery
+        </span>
+       </label>
+       <input accept="image/*" hidden="" id="photoInput" type="file"/>
+       <label aria-label="Camera" for="cameraInput" tabindex="0" title="Camera">
+        <svg aria-hidden="true" viewbox="0 0 24 24">
+         <path d="M3 7h4l2-3h6l2 3h4v13H3z">
+         </path>
+         <circle cx="12" cy="13" r="4">
+         </circle>
+        </svg>
+        <span class="classic-only">
+         📷 Camera
+        </span>
+       </label>
+       <input accept="image/*" capture="environment" hidden="" id="cameraInput" type="file"/>
       </div>
-
-      <audio id="audioPreview" controls style="display: none;"></audio>
-
-      <div class="photo-controls">
-        <label for="photoInput" class="photo-label">🖼️ Gallery</label>
-        <input type="file" id="photoInput" accept="image/*" style="display: none;">
-
-        <label for="cameraInput" class="photo-label">📷 Camera</label>
-        <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display: none;">
-
-        <button type="button" id="removePhotoBtn" style="display: none;">🗑️ Remove</button>
-      </div>
-
-      <img id="photoPreview" style="display: none;">
-
-      <button type="submit">Send</button>
+      <button class="send" type="submit">
+       Send
+       <svg aria-hidden="true" viewbox="0 0 24 24">
+        <path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13">
+        </path>
+       </svg>
+      </button>
+     </div>
     </form>
-
-    <button type="button" id="senderLogout" hidden>Log out</button>
-    <div class="confirmation" id="confirmation"></div>
-  </div>
-
-  <!-- Firebase SDKs v8 -->
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-
-  <!-- Firebase config -->
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-  <script src="firebase-config.js"></script>
-
-  <!-- Passphrase helper -->
-  <script src="auth.js"></script>
-
-  <!-- Submit script -->
-  <script src="submit.js"></script>
-</body>
+    <div aria-live="polite" class="confirmation" id="confirmation">
+    </div>
+    <div class="seen">
+     <svg aria-hidden="true" viewbox="0 0 24 24">
+      <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z">
+      </path>
+      <circle cx="12" cy="12" r="3">
+      </circle>
+     </svg>
+     <span id="lastSeen">
+      Checking last activity...
+     </span>
+    </div>
+    <footer>
+     Always your safe little corner. ♡
+    </footer>
+   </div>
+  </main>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js">
+  </script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js">
+  </script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js">
+  </script>
+  <script src="firebase-config.js">
+  </script>
+  <script src="auth.js">
+  </script>
+  <script src="submit.js">
+  </script>
+ </body>
 </html>

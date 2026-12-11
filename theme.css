@@ -1,0 +1,57 @@
+/* Theme switch: shared by both pages; base Blooming Glass CSS stays intact. */
+.classic-only { display: none !important; }
+.nav-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+.nav .theme-toggle { display: inline-flex; align-items: center; gap: 5px; padding: 7px 4px; min-height: 40px; }
+.nav .theme-toggle svg { width: 17px; height: 17px; }
+.nav .theme-toggle .theme-name { font: 11px Arial, sans-serif; letter-spacing: 0; white-space: nowrap; }
+@media(max-width:420px) {
+  .nav .theme-toggle .theme-name { display: none; }
+  html[data-theme=classic] .nav .theme-toggle .theme-name { display: inline; }
+}
+/* Classic appearance, adapted from the original index.html, style.css and view.html.
+   The live DOM and IDs are shared, so switching never resets drafts or recordings. */
+html[data-theme=classic], html[data-theme=classic] body { background: #ffe6f0; }
+html[data-theme=classic] .screen { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 65px 16px 28px; font-family: 'Comic Sans MS', cursive, sans-serif; color: #333; }
+html[data-theme=classic] .wall, html[data-theme=classic] .screen:after { display: none; }
+html[data-theme=classic] .nav { position: absolute; top: 12px; right: 16px; left: auto; width: auto; max-width: none; margin: 0; }
+html[data-theme=classic] .nav > span { display: none; }
+html[data-theme=classic] .nav-actions { color: #b5006d; }
+html[data-theme=classic] .theme-toggle .theme-name { font-family: 'Segoe UI',sans-serif; }
+html[data-theme=classic] .classic-only { display: initial !important; }
+html[data-theme=classic] .modern-title, html[data-theme=classic] .hero .heart, html[data-theme=classic] .hero p, html[data-theme=classic] .inboxhero p, html[data-theme=classic] footer, html[data-theme=classic] .composer .label { display: none; }
+html[data-theme=classic] .sender .content { display: flex; flex-direction: column; width: 100%; max-width: 560px; margin: auto; padding: 30px; text-align: center; background: white; border-radius: 20px; box-shadow: 0 10px 20px rgba(255,105,180,.2); }
+html[data-theme=classic] .hero { order: 0; padding: 0; }
+html[data-theme=classic] h1.classic-only { display: block !important; font: bold 32px/1.2 'Comic Sans MS', cursive, sans-serif; letter-spacing: normal; color: #000; margin: 0 0 20px; }
+html[data-theme=classic] .seen { order: 1; display: block; font-size: 13px; color: #b5006d; background: #fff0f6; padding: 8px 12px; border-radius: 10px; margin: 0 0 16px; }
+html[data-theme=classic] .seen svg { display: none; }
+html[data-theme=classic] .composer { order: 2; }
+html[data-theme=classic] .confirmation { order: 3; color: green; font-weight: bold; }
+html[data-theme=classic] .glass { border: 0; background: white; border-radius: 0; box-shadow: none; backdrop-filter: none; padding: 0; }
+html[data-theme=classic] textarea { color: #333; background: white; border: 2px solid pink; border-radius: 10px; padding: 10px; margin: 4px 0 20px; height: 174px; font: 16px Arial,sans-serif; }
+html[data-theme=classic] textarea::placeholder { color: #777; }
+html[data-theme=classic] .toolbar { flex-direction: column; border: 0; padding: 0; gap: 16px; }
+html[data-theme=classic] .tools { justify-content: center; gap: 8px; flex-wrap: wrap; }
+html[data-theme=classic] .tools button, html[data-theme=classic] .tools label, html[data-theme=classic] .send, html[data-theme=classic] .aux { display: inline-block; background: #ff69b4; color: white; padding: 10px 16px; border-radius: 12px; font: 14px Arial,sans-serif; box-shadow: none; min-width: 0; min-height: 0; }
+html[data-theme=classic] .tools button:disabled { background: #ffb6d9; opacity: 1; }
+html[data-theme=classic] #stopBtn:disabled { display: inline-block; }
+html[data-theme=classic] .tools svg, html[data-theme=classic] .send svg, html[data-theme=classic] #markSeenBtn svg { display: none; }
+html[data-theme=classic] .send { font-size: 16px; padding: 10px 20px; }
+html[data-theme=classic] .tools button:not(:disabled):hover, html[data-theme=classic] .tools label:hover, html[data-theme=classic] .send:hover { background: #ff1493; }
+html[data-theme=classic] .receiver { background: #fff0f6; font-family: 'Segoe UI',sans-serif; justify-content: flex-start; }
+html[data-theme=classic] .receiver .content { width: 100%; max-width: 600px; margin: 0 auto; }
+html[data-theme=classic] .inboxhero { padding: 0; text-align: center; }
+html[data-theme=classic] .inboxhero h1.classic-only { font: bold 32px/1.2 'Segoe UI',sans-serif; color: #d63384; }
+html[data-theme=classic] #loginBox { max-width: 380px; margin: 60px auto 0; padding: 30px; text-align: center; background: white; border-radius: 16px; box-shadow: 0 10px 20px rgba(255,105,180,.15); }
+html[data-theme=classic] #loginBox .label { font: 16px 'Segoe UI',sans-serif; }
+html[data-theme=classic] #loginBox input { border: 2px solid pink; background: white; border-radius: 8px; padding: 10px; }
+html[data-theme=classic] .inboxbar { justify-content: center; margin: 20px 0; }
+html[data-theme=classic] #markSeenBtn { background: #ff69b4; color: white; padding: 10px 18px; border-radius: 12px; font-size: 14px; }
+html[data-theme=classic] #messageList li { background: #ffe0ec; color: #333; border: 0; border-radius: 10px; margin: 10px 0; padding: 15px; box-shadow: 0 2px 6px rgba(0,0,0,.1); backdrop-filter: none; }
+html[data-theme=classic] .message-text { font: 16px/1.5 'Segoe UI',sans-serif; }
+html[data-theme=classic] .timestamp { color: #888; font-size: 12px; }
+html[data-theme=classic] .delete-btn { color: #ff4d6d; font-weight: bold; }
+html[data-theme=classic] .message-photo { border-radius: 8px; max-height: 280px; }
+@media(max-width:420px) {
+  html[data-theme=classic] .sender .content { padding: 22px 18px; }
+  html[data-theme=classic] h1.classic-only, html[data-theme=classic] .inboxhero h1.classic-only { font-size: 26px; }
+}

@@ -1,182 +1,119 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-   <link rel="icon" href="./logo.jpg">
-  <title>Messages</title>
-  <style>
-    body {
-      font-family: 'Segoe UI', sans-serif;
-      background-color: #fff0f6;
-      padding: 20px;
-      color: #333;
-    }
-
-    h1 {
-      text-align: center;
-      color: #d63384;
-    }
-
-    ul {
-      list-style: none;
-      padding: 0;
-      max-width: 600px;
-      margin: 0 auto;
-    }
-
-    li {
-      background: #ffe0ec;
-      margin: 10px 0;
-      padding: 15px;
-      border-radius: 10px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-      position: relative;
-    }
-
-    .timestamp {
-      font-size: 12px;
-      color: #888;
-      display: block;
-      margin-top: 8px;
-    }
-
-    button.delete-btn {
-      position: absolute;
-      top: 10px;
-      right: 15px;
-      background-color: transparent;
-      border: none;
-      color: #ff4d6d;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    #loginBox {
-      max-width: 320px;
-      margin: 60px auto;
-      background: white;
-      padding: 30px;
-      border-radius: 16px;
-      box-shadow: 0 10px 20px rgba(255, 105, 180, 0.15);
-      text-align: center;
-    }
-
-    #loginBox input {
-      width: 100%;
-      padding: 10px;
-      margin: 8px 0;
-      border: 2px solid pink;
-      border-radius: 8px;
-      box-sizing: border-box;
-      font-size: 14px;
-    }
-
-    #loginBox button {
-      background-color: #ff69b4;
-      color: white;
-      padding: 10px 20px;
-      border: none;
-      border-radius: 12px;
-      cursor: pointer;
-      font-size: 16px;
-      width: 100%;
-      margin-top: 8px;
-    }
-
-    #loginBox button:hover {
-      background-color: #ff1493;
-    }
-
-    #loginError {
-      color: #d63384;
-      font-size: 13px;
-      margin-top: 8px;
-      min-height: 16px;
-    }
-
-    .message-text {
-      margin-right: 30px;
-    }
-
-    li audio {
-      width: 100%;
-      margin-top: 8px;
-      display: block;
-    }
-
-    #markSeenBtn {
-      display: block;
-      margin: 0 auto 20px;
-      background-color: #ff69b4;
-      color: white;
-      padding: 10px 18px;
-      border: none;
-      border-radius: 12px;
-      cursor: pointer;
-      font-size: 14px;
-    }
-
-    #markSeenBtn:hover {
-      background-color: #ff1493;
-    }
-
-    .message-photo {
-      display: block;
-      max-width: 100%;
-      max-height: 280px;
-      border-radius: 8px;
-      margin-top: 8px;
-      cursor: zoom-in;
-    }
-
-    .lightbox-overlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0, 0, 0, 0.85);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      cursor: zoom-out;
-    }
-
-    .lightbox-overlay img {
-      max-width: 92%;
-      max-height: 92%;
-      border-radius: 8px;
-      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
-    }
-  </style>
-</head>
-<body>
-  <h1>Messages from My Love 💬</h1>
-
-  <div id="loginBox">
-    <p>This page is just for you 🔒</p>
-    <input type="email" id="loginEmail" placeholder="Email" autocomplete="username">
-    <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password">
-    <button id="loginBtn">Log in</button>
-    <div id="loginError"></div>
-  </div>
-
-  <button id="markSeenBtn" style="display: none;">Mark as seen 👀</button>
-  <button id="logoutBtn" hidden>Log out</button>
-  <ul id="messageList" style="display: none;"></ul>
-
-  <button id="olderBtn" hidden>Load older messages</button>
-  <!-- Firebase SDKs -->
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-
-  <!-- Your Firebase Config -->
-  <script src="firebase-config.js"></script>
-
-  <!-- JavaScript to read messages -->
-  <script src="read.js"></script>
-</body>
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <link href="logo.jpg" rel="icon"/>
+  <link href="style.css" rel="stylesheet"/>
+  <link href="theme.css" rel="stylesheet"/>
+  <script src="theme.js">
+  </script>
+  <title>
+   Cute Complaints
+  </title>
+  <script defer="" src="wallpaper.js">
+  </script>
+ </head>
+ <body>
+  <main class="screen receiver">
+   <div aria-hidden="true" class="wall">
+    <div class="extension">
+    </div>
+    <img alt="" class="portrait"/>
+   </div>
+   <div class="nav">
+    <span>
+     <svg aria-hidden="true" viewbox="0 0 24 24">
+      <path d="M20.8 8.6c0 4.2-8.8 10-8.8 10s-8.8-5.8-8.8-10a4.6 4.6 0 0 1 8.8-2 4.6 4.6 0 0 1 8.8 2Z">
+      </path>
+     </svg>
+     cute complaints.
+    </span>
+    <div class="nav-actions">
+     <button aria-label="Switch to Classic theme" class="theme-toggle" id="themeToggle" title="Switch to Classic theme" type="button">
+      <svg aria-hidden="true" viewbox="0 0 24 24">
+       <path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.4-3.4 1.4 1.4 0 0 1 1-2.4H18A3 3 0 0 0 21 12a9 9 0 0 0-9-9Z">
+       </path>
+       <circle cx="7.5" cy="10" r=".7">
+       </circle>
+       <circle cx="10.5" cy="6.8" r=".7">
+       </circle>
+       <circle cx="15" cy="7.4" r=".7">
+       </circle>
+      </svg>
+      <span class="theme-name">
+       Classic
+      </span>
+     </button>
+     <button aria-label="Log out" hidden="" id="logoutBtn" title="Log out" type="button">
+      <svg aria-hidden="true" viewbox="0 0 24 24">
+       <path d="M10 4H5v16h5m4-12 4 4-4 4m-5-4h12">
+       </path>
+      </svg>
+     </button>
+    </div>
+   </div>
+   <div class="content">
+    <div class="inboxhero">
+     <div class="modern-title">
+      <h1>
+       From her,
+       <br/>
+       <em>
+        with love.
+       </em>
+      </h1>
+     </div>
+     <h1 class="classic-only">
+      Messages from My Love 💬
+     </h1>
+     <p>
+      Little pieces of her day, just for you.
+     </p>
+    </div>
+    <div class="glass" id="loginBox">
+     <div class="label">
+      Just for you.
+     </div>
+     <input aria-label="Email" autocomplete="username" id="loginEmail" placeholder="Email" type="email"/>
+     <input aria-label="Password" autocomplete="current-password" id="loginPassword" placeholder="Password" type="password"/>
+     <button class="send" id="loginBtn" type="button">
+      Log in
+     </button>
+     <div aria-live="polite" id="loginError">
+     </div>
+    </div>
+    <div class="inboxbar">
+     <button id="markSeenBtn" style="display:none" type="button">
+      <svg viewbox="0 0 24 24">
+       <path d="m3 12 5 5L19 6m-6 11L23 7">
+       </path>
+      </svg>
+      Mark as seen
+      <span class="classic-only">
+       👀
+      </span>
+     </button>
+    </div>
+    <ul id="messageList" style="display:none">
+    </ul>
+    <button class="aux" hidden="" id="olderBtn" type="button">
+     Load older messages
+    </button>
+    <footer>
+     Every little moment matters. ♡
+    </footer>
+   </div>
+  </main>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js">
+  </script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js">
+  </script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js">
+  </script>
+  <script src="firebase-config.js">
+  </script>
+  <script src="read.js">
+  </script>
+ </body>
 </html>
