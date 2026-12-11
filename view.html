@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
    <link rel="icon" href="./logo.jpg">
   <title>Messages</title>
   <style>
@@ -163,8 +164,10 @@
   </div>
 
   <button id="markSeenBtn" style="display: none;">Mark as seen 👀</button>
+  <button id="logoutBtn" hidden>Log out</button>
   <ul id="messageList" style="display: none;"></ul>
 
+  <button id="olderBtn" hidden>Load older messages</button>
   <!-- Firebase SDKs -->
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>

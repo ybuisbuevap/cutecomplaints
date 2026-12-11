@@ -1,19 +1,47 @@
 {
   "rules": {
-    "messages": {
-      ".read": "auth != null",
-
-      "$messageId": {
-        ".write": "auth != null || (!data.exists() && newData.child('senderHash').val() === 'f5716d7b7719498419a83c326e7726e657c6e000a0d2a620a0606237feefbc3f' && (newData.hasChild('message') || newData.hasChild('audio') || newData.hasChild('photo')) && newData.child('timestamp').isNumber() && (!newData.hasChild('message') || (newData.child('message').isString() && newData.child('message').val().length > 0 && newData.child('message').val().length < 5000)) && (!newData.hasChild('audio') || (newData.child('audio').isString() && newData.child('audio').val().length < 3000000)) && (!newData.hasChild('photo') || (newData.child('photo').isString() && newData.child('photo').val().length < 2800000)))"
+    ".read": false,
+    ".write": false,
+    "roles": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
       }
     },
-
-    "lastSeen": {
-      ".read": true,
-      ".write": "auth != null && newData.isNumber()"
+    "messages": {
+      ".read": "auth != null && root.child('roles').child(auth.uid).val() === 'receiver'",
+      ".indexOn": [
+        "timestamp"
+      ],
+      "$messageId": {
+        ".write": "(auth != null && root.child('roles').child(auth.uid).val() === 'receiver' && data.exists() && !newData.exists()) || (auth != null && root.child('roles').child(auth.uid).val() === 'sender' && !data.exists() && newData.exists())",
+        ".validate": "newData.hasChildren(['timestamp','senderUid']) && (newData.hasChild('message') || newData.hasChild('audio') || newData.hasChild('photo'))",
+        "timestamp": {
+          ".validate": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 60000"
+        },
+        "senderUid": {
+          ".validate": "newData.isString() && newData.val() === auth.uid"
+        },
+        "message": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length < 5000"
+        },
+        "audio": {
+          ".validate": "newData.isString() && newData.val().length < 3000000 && newData.val().beginsWith('data:audio/')"
+        },
+        "audioType": {
+          ".validate": "newData.isString() && newData.val().length < 150"
+        },
+        "photo": {
+          ".validate": "newData.isString() && newData.val().length < 2800000 && newData.val().beginsWith('data:image/jpeg;base64,')"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     },
-
-    ".read": false,
-    ".write": false
+    "lastSeen": {
+      ".read": "(auth != null && root.child('roles').child(auth.uid).val() === 'sender') || (auth != null && root.child('roles').child(auth.uid).val() === 'receiver')",
+      ".write": "auth != null && root.child('roles').child(auth.uid).val() === 'receiver' && newData.isNumber() && newData.val() <= now && newData.val() >= now - 60000"
+    }
   }
 }

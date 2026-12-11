@@ -1,126 +1,69 @@
-document.addEventListener("DOMContentLoaded", function () {
-  const messageList = document.getElementById("messageList");
-  const loginBox = document.getElementById("loginBox");
-  const emailInput = document.getElementById("loginEmail");
-  const passwordInput = document.getElementById("loginPassword");
-  const loginBtn = document.getElementById("loginBtn");
-  const loginError = document.getElementById("loginError");
-  const markSeenBtn = document.getElementById("markSeenBtn");
-
-  let unsubscribe = null;
-
-  // Try to use a saved session first; Firebase persists login by default,
-  // so after the first successful login you usually won't see this form again
-  // on the same browser.
-  firebase.auth().onAuthStateChanged((user) => {
-    if (user) {
-      loginBox.style.display = "none";
-      messageList.style.display = "block";
-      markSeenBtn.style.display = "block";
-      startListening();
-      updateLastSeen(); // mark seen as soon as you open and log into this page
-    } else {
-      loginBox.style.display = "block";
-      messageList.style.display = "none";
-      markSeenBtn.style.display = "none";
-      if (unsubscribe) {
-        unsubscribe();
-        unsubscribe = null;
-      }
-    }
-  });
-
-  loginBtn.addEventListener("click", function () {
-    const email = emailInput.value.trim();
-    const password = passwordInput.value;
-
-    loginError.textContent = "";
-
-    firebase.auth().signInWithEmailAndPassword(email, password)
-      .catch((error) => {
-        loginError.textContent = "Login failed: " + error.message;
-      });
-  });
-
-  function updateLastSeen() {
-    firebase.database().ref("lastSeen").set(Date.now()).catch((err) => {
-      console.error("Couldn't update last seen:", err.message);
-    });
+document.addEventListener("DOMContentLoaded", () => {
+  const $ = id => document.getElementById(id);
+  const list = $("messageList"), login = $("loginBox"), error = $("loginError");
+  const mark = $("markSeenBtn"), logout = $("logoutBtn"), older = $("olderBtn");
+  const auth = firebase.auth(), db = firebase.database();
+  let query = null, limit = 50, generation = 0, authorized = false;
+  function stop() { if (query) query.off(); query = null; list.replaceChildren(); }
+  function fail(err) { error.textContent = err.message; }
+  function seen() {
+    if (authorized) db.ref("lastSeen").set(firebase.database.ServerValue.TIMESTAMP).catch(fail);
   }
-
-  markSeenBtn.addEventListener("click", updateLastSeen);
-
-  function renderMessage({ message, audio, audioType, photo, timestamp, key }) {
+  auth.onAuthStateChanged(async user => {
+    const current = ++generation;
+    authorized = false; stop();
+    login.style.display = "block"; list.style.display = "none";
+    mark.style.display = "none"; logout.hidden = true; older.hidden = true;
+    if (!user) return;
+    try {
+      const role = await db.ref("roles/" + user.uid).once("value");
+      if (current !== generation) return;
+      if (role.val() !== "receiver") { await auth.signOut(); throw new Error("Receiver account required."); }
+      authorized = true; limit = 50; error.textContent = "";
+      login.style.display = "none"; list.style.display = "block";
+      mark.style.display = "block"; logout.hidden = false;
+      listen(); seen();
+    } catch (err) { fail(err); }
+  });
+  $("loginBtn").addEventListener("click", async () => {
+    const btn = $("loginBtn"); btn.disabled = true; error.textContent = "";
+    try { await auth.signInWithEmailAndPassword($("loginEmail").value.trim(), $("loginPassword").value); }
+    catch (err) { fail(err); }
+    finally { btn.disabled = false; $("loginPassword").value = ""; }
+  });
+  logout.addEventListener("click", () => auth.signOut().catch(fail));
+  mark.addEventListener("click", seen);
+  older.addEventListener("click", () => { limit += 50; listen(); });
+  function render(data, key) {
     const li = document.createElement("li");
-    const date = new Date(timestamp).toLocaleString();
-
-    let contentHtml = "";
-    if (message) {
-      contentHtml += `<div class="message-text">${escapeHtml(message)}</div>`;
+    if (typeof data.message === "string") {
+      const div = document.createElement("div"); div.className = "message-text"; div.textContent = data.message; li.append(div);
     }
-    if (photo) {
-      contentHtml += `<img class="message-photo" src="${photo}" onclick="openLightbox('${key}')">`;
+    if (typeof data.photo === "string" && /^data:image\/(jpeg|png|webp|gif);base64,/i.test(data.photo)) {
+      const img = document.createElement("img"); img.className = "message-photo"; img.src = data.photo; img.alt = "Message photo";
+      img.addEventListener("click", () => {
+        const overlay = document.createElement("div"); overlay.className = "lightbox-overlay";
+        const enlarged = document.createElement("img"); enlarged.src = img.src; enlarged.alt = img.alt;
+        overlay.append(enlarged); overlay.addEventListener("click", () => overlay.remove()); document.body.append(overlay);
+      }); li.append(img);
     }
-    if (audio) {
-      contentHtml += `<audio controls src="${audio}" type="${audioType || "audio/webm"}"></audio>`;
+    if (typeof data.audio === "string" && /^data:audio\/[a-z0-9.+-]+(?:;[^,]*)?,/i.test(data.audio)) {
+      const audio = document.createElement("audio"); audio.controls = true; audio.preload = "none"; audio.src = data.audio; li.append(audio);
     }
-
-    li.innerHTML = `
-      ${contentHtml}
-      <span class="timestamp">${date}</span>
-      <button class="delete-btn" onclick="deleteMessage('${key}')">×</button>
-    `;
-    return li;
+    const date = document.createElement("span"); date.className = "timestamp"; date.textContent = new Date(data.timestamp).toLocaleString(); li.append(date);
+    const del = document.createElement("button"); del.className = "delete-btn"; del.textContent = "×"; del.setAttribute("aria-label","Delete message");
+    del.addEventListener("click", async () => {
+      if (!confirm("Delete this message?")) return;
+      try { await db.ref("messages").child(key).remove(); } catch (err) { alert(err.message); }
+    }); li.append(del); return li;
   }
-
-  window.openLightbox = function (key) {
-    const img = document.querySelector(`#messageList img[onclick*="${key}"]`);
-    if (!img) return;
-    const overlay = document.createElement("div");
-    overlay.className = "lightbox-overlay";
-    overlay.innerHTML = `<img src="${img.src}">`;
-    overlay.addEventListener("click", () => overlay.remove());
-    document.body.appendChild(overlay);
-  };
-
-  function escapeHtml(str) {
-    const div = document.createElement("div");
-    div.textContent = str;
-    return div.innerHTML;
+  function listen() {
+    stop();
+    query = db.ref("messages").orderByChild("timestamp").limitToLast(limit);
+    query.on("value", snapshot => {
+      if (!authorized) return;
+      const rows = []; snapshot.forEach(child => { rows.push(render(child.val(), child.key)); });
+      list.replaceChildren(...rows.reverse()); older.hidden = rows.length < limit;
+    }, err => { list.textContent = "Could not load messages: " + err.message; });
   }
-
-  function startListening() {
-    const messagesRef = firebase.database().ref("messages");
-
-    const callback = (snapshot) => {
-      messageList.innerHTML = "";
-
-      const messages = [];
-      snapshot.forEach((childSnapshot) => {
-        const data = childSnapshot.val();
-        const key = childSnapshot.key;
-        messages.push({ ...data, key });
-      });
-
-      messages.reverse().forEach((msg) => {
-        messageList.appendChild(renderMessage(msg));
-      });
-    };
-
-    const errorCallback = (error) => {
-      messageList.innerHTML = `<li>Error: ${error.message}</li>`;
-    };
-
-    messagesRef.orderByChild("timestamp").on("value", callback, errorCallback);
-
-    unsubscribe = () => messagesRef.off("value", callback);
-  }
-
-  window.deleteMessage = function (id) {
-    if (confirm("Delete this message?")) {
-      firebase.database().ref("messages").child(id).remove()
-        .then(() => alert("Message deleted"))
-        .catch(err => alert("Error deleting message: " + err.message));
-    }
-  };
 });

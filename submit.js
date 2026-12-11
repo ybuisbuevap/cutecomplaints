@@ -24,23 +24,29 @@ document.addEventListener("DOMContentLoaded", function () {
   let audioChunks = [];
   let recordedBlob = null;
   let recordingTimeout = null;
+  let sending = false;
+  let previewUrl = null;
   let photoDataUrl = null; // already a Base64 data URL once compressed
 
-  // ----- Last seen (read-only, no passphrase needed for this one value) -----
-  firebase.database().ref("lastSeen").on("value", (snapshot) => {
+  // Subscribe only after a sender account is authenticated.
+  const seenRef = firebase.database().ref("lastSeen");
+  const logout = document.getElementById("senderLogout");
+  const seenCallback = snapshot => {
     const ts = snapshot.val();
-    if (!ts) {
-      lastSeenEl.textContent = "He hasn't checked your messages yet.";
-      return;
-    }
-    const date = new Date(ts);
-    lastSeenEl.textContent = "He last saw your messages: " + date.toLocaleString();
-  }, () => {
-    lastSeenEl.textContent = "";
+    lastSeenEl.textContent = ts ? "He last saw your messages: " + new Date(ts).toLocaleString() : "He hasn't checked your messages yet.";
+  };
+  firebase.auth().onAuthStateChanged(user => {
+    seenRef.off("value", seenCallback);
+    logout.hidden = !user;
+    lastSeenEl.textContent = "Sign in to see last activity.";
+    if (user) seenRef.on("value", seenCallback, () => { lastSeenEl.textContent = "Last activity unavailable."; });
   });
+  logout.addEventListener("click", () => firebase.auth().signOut().catch(err => alert(err.message)));
 
   // ----- Recording -----
   recordBtn.addEventListener("click", async function () {
+    if (recordBtn.disabled) return;
+    recordBtn.disabled = true;
     let stream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -51,7 +57,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
     audioChunks = [];
     recordedBlob = null;
-    mediaRecorder = new MediaRecorder(stream);
+    try {
+      mediaRecorder = new MediaRecorder(stream);
+    } catch (err) {
+      stream.getTracks().forEach(track => track.stop());
+      recordBtn.disabled = false;
+      alert("Recording unavailable: " + err.message);
+      return;
+    }
 
     mediaRecorder.addEventListener("dataavailable", (e) => {
       if (e.data.size > 0) audioChunks.push(e.data);
@@ -59,7 +72,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
     mediaRecorder.addEventListener("stop", () => {
       recordedBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
-      audioPreview.src = URL.createObjectURL(recordedBlob);
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = URL.createObjectURL(recordedBlob);
+      audioPreview.src = previewUrl;
+      clearTimeout(recordingTimeout);
+      recordBtn.disabled = false;
+      stopBtn.disabled = true;
+      recordingStatus.textContent = "";
       audioPreview.style.display = "block";
       discardBtn.style.display = "inline-block";
       stream.getTracks().forEach((track) => track.stop());
@@ -87,7 +106,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
   discardBtn.addEventListener("click", function () {
     recordedBlob = null;
-    audioPreview.src = "";
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+    audioPreview.removeAttribute("src");
+    audioPreview.load();
     audioPreview.style.display = "none";
     discardBtn.style.display = "none";
   });
@@ -96,9 +118,10 @@ document.addEventListener("DOMContentLoaded", function () {
   function loadImage(file) {
     return new Promise((resolve, reject) => {
       const img = new Image();
-      img.onload = () => resolve(img);
-      img.onerror = reject;
-      img.src = URL.createObjectURL(file);
+      const url = URL.createObjectURL(file);
+      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = err => { URL.revokeObjectURL(url); reject(err); };
+      img.src = url;
     });
   }
 
@@ -138,12 +161,13 @@ document.addEventListener("DOMContentLoaded", function () {
     try {
       const img = await loadImage(file);
       photoDataUrl = compressImage(img);
+      if (photoDataUrl.length >= 2800000) throw new Error("Photo too large after compression.");
       photoPreview.src = photoDataUrl;
       photoPreview.style.display = "block";
       removePhotoBtn.style.display = "inline-block";
     } catch (err) {
       alert("Couldn't process that photo: " + err.message);
-      photoDataUrl = null;
+      removePhotoBtn.click();
     }
   }
 
@@ -176,6 +200,8 @@ document.addEventListener("DOMContentLoaded", function () {
   // ----- Submit -----
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
+    if (sending) return;
+    if (mediaRecorder && mediaRecorder.state !== "inactive") { alert("Stop recording before sending."); return; }
 
     const message = document.getElementById("message").value.trim();
 
@@ -184,57 +210,33 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
 
-    let senderHash;
+    if (message.length >= 5000) { alert("Message is too long."); return; }
+    sending = true;
+    const sendBtn = form.querySelector('button[type="submit"]');
+    sendBtn.disabled = true;
     try {
-      senderHash = await getOrAskHash(
-        "cc_sender_hash",
-        "Enter your passphrase 💌 (only needed once on this device):"
-      );
-    } catch (err) {
-      alert(err.message);
-      return;
-    }
-
-    const payload = {
-      timestamp: Date.now(),
-      senderHash: senderHash
-    };
-
-    if (message !== "") {
-      payload.message = message;
-    }
-
-    if (recordedBlob) {
-      // Rough size guard: Base64 inflates ~33%, keep total comfortably small.
-      if (recordedBlob.size > 2 * 1024 * 1024) {
-        alert("That recording is a bit long — please keep voice messages under a minute.");
-        return;
-      }
-      try {
+      const user = await ensureSenderSession();
+      const payload = {
+        timestamp: firebase.database.ServerValue.TIMESTAMP,
+        senderUid: user.uid
+      };
+      if (message) payload.message = message;
+      if (recordedBlob) {
+        if (recordedBlob.size > 2 * 1024 * 1024) throw new Error("Recording too large.");
         payload.audio = await blobToBase64(recordedBlob);
         payload.audioType = recordedBlob.type;
-      } catch (err) {
-        alert("Couldn't process the recording: " + err.message);
-        return;
       }
-    }
-
-    if (photoDataUrl) {
-      payload.photo = photoDataUrl;
-    }
-
-    firebase.database().ref("messages").push(payload).then(() => {
+      if (photoDataUrl) payload.photo = photoDataUrl;
+      await firebase.database().ref("messages").push(payload);
       alert("Message sent successfully 💌");
       form.reset();
       discardBtn.click();
       removePhotoBtn.click();
-    }).catch((error) => {
-      if (error.message && error.message.toLowerCase().includes("permission")) {
-        alert("That passphrase doesn't seem right. Clearing it — please try again.");
-        clearSavedPassphrase("cc_sender_hash");
-      } else {
-        alert("Error: " + error.message);
-      }
-    });
+    } catch (err) {
+      alert("Could not send: " + err.message);
+    } finally {
+      sending = false;
+      sendBtn.disabled = false;
+    }
   });
 });

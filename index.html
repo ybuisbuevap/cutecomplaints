@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="./logo.jpg">
   <title>Cute Website</title>
   <link rel="stylesheet" href="style.css">
@@ -40,6 +41,7 @@
       <button type="submit">Send</button>
     </form>
 
+    <button type="button" id="senderLogout" hidden>Log out</button>
     <div class="confirmation" id="confirmation"></div>
   </div>
 
@@ -48,6 +50,7 @@
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 
   <!-- Firebase config -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
   <script src="firebase-config.js"></script>
 
   <!-- Passphrase helper -->

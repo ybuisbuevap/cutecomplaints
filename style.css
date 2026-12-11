@@ -132,3 +132,8 @@ button:hover {
   border-radius: 10px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
+/* Preserve the existing theme while preventing small-screen overflow. */
+body { margin: 0; min-height: 100vh; height: auto; box-sizing: border-box; padding: 16px; }
+.container { box-sizing: border-box; width: 100%; }
+textarea { box-sizing: border-box; margin: 20px 0; }
+button:disabled { opacity: .6; cursor: not-allowed; }
