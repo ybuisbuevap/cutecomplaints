@@ -4,3 +4,14 @@ html{min-height:100%;background:#f7d7ce}body{min-height:100vh;min-height:100dvh;
 @media(max-width:360px){.screen{padding:16px}.hero h1{font-size:34px}.glass{padding:16px}.tools{gap:2px}.tools button,.tools label{min-width:34px}}
 
 #messageList li{position:relative;background:linear-gradient(135deg,#ffffff70,#fff8ef37);border:1px solid #fffcf1b5;border-radius:20px;box-shadow:0 12px 40px #713b3c18,inset 0 1px 0 #ffffff8c;backdrop-filter:blur(18px);padding:17px 19px;margin-bottom:12px}#messageList li audio{width:100%;margin:8px 0}#stopBtn:disabled{display:none} .tools label{position:relative}
+/* Remove focus borders from the modern message composer */
+html:not([data-theme="classic"]) textarea:focus-visible {
+  outline: none;
+}
+
+html:not([data-theme="classic"]) .tools button:focus,
+html:not([data-theme="classic"]) .tools button:focus-visible,
+html:not([data-theme="classic"]) .tools label:focus-visible,
+html:not([data-theme="classic"]) .tools label:focus-within {
+  outline: none;
+}
