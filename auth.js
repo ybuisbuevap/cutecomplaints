@@ -18,7 +18,7 @@ function askPassphrase() {
     label.textContent = 'Enter your passphrase ♡';
     const input = document.createElement('input');
     input.type = 'password'; input.required = true; input.autocomplete = 'current-password';
-    input.style.cssText = 'display:block;width:100%;box-sizing:border-box;margin:16px 0;padding:12px;border:1px solid #d5a6af;border-radius:10px;background:white;font:inherit;color:#58363e';
+    input.style.cssText = 'display:block;width:100%;box-sizing:border-box;margin:16px 0;padding:12px;border:0;outline:none;box-shadow:none;border-radius:10px;background:white;font:inherit;color:#58363e';
     label.append(input); form.append(label);
     const actions = document.createElement('div');
     actions.style.cssText = 'display:flex;justify-content:flex-end;gap:12px';
