@@ -10,7 +10,7 @@
     const classic = root.dataset.theme === 'classic';
     const button = document.getElementById('themeToggle');
     if (button) {
-      const next = classic ? '' : 'Classic';
+      const next = classic ? 'Flora' : 'Classic';
       button.querySelector('.theme-name').textContent = next;
       button.title = 'Switch to ' + next + ' theme';
       button.setAttribute('aria-label', button.title);

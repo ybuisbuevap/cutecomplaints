@@ -55,3 +55,6 @@ html[data-theme=classic] .message-photo { border-radius: 8px; max-height: 280px;
   html[data-theme=classic] .sender .content { padding: 22px 18px; }
   html[data-theme=classic] h1.classic-only, html[data-theme=classic] .inboxhero h1.classic-only { font-size: 26px; }
 }
+.nav .theme-toggle .theme-name {
+  display: none !important;
+}
