@@ -15,3 +15,26 @@ html:not([data-theme="classic"]) .tools label:focus-visible,
 html:not([data-theme="classic"]) .tools label:focus-within {
   outline: none;
 }
+/* Remove tap borders and highlights on mobile */
+@media (hover: none) and (pointer: coarse) {
+  html:not([data-theme="classic"]) .tools button,
+  html:not([data-theme="classic"]) .tools label {
+    -webkit-tap-highlight-color: transparent;
+    outline: none !important;
+    box-shadow: none;
+  }
+
+  html:not([data-theme="classic"]) .tools button:focus,
+  html:not([data-theme="classic"]) .tools button:active,
+  html:not([data-theme="classic"]) .tools label:focus,
+  html:not([data-theme="classic"]) .tools label:active {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  html:not([data-theme="classic"]) textarea:focus,
+  html:not([data-theme="classic"]) textarea:active {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+}
